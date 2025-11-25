@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Brochure Generator</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Poppins", sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .generator-container {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        max-width: 900px;
+        width: 100%;
+        padding: 50px;
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+
+      h1 {
+        text-align: center;
+        color: #667eea;
+        margin-bottom: 10px;
+        font-size: 2.5rem;
+      }
+
+      .subtitle {
+        text-align: center;
+        color: #666;
+        margin-bottom: 40px;
+      }
+
+      .form-group {
+        margin-bottom: 25px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 8px;
+        color: #333;
+        font-weight: 600;
+      }
+
+      input[type="text"],
+      input[type="email"],
+      input[type="tel"],
+      textarea {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        font-family: "Poppins", sans-serif;
+        font-size: 1rem;
+        transition: border-color 0.3s ease;
+      }
+
+      input:focus,
+      textarea:focus {
+        outline: none;
+        border-color: #667eea;
+      }
+
+      textarea {
+        resize: vertical;
+        min-height: 100px;
+      }
+
+      /* Logo Upload Styles */
+      .logo-upload-container {
+        border: 2px dashed #667eea;
+        border-radius: 10px;
+        padding: 20px;
+        text-align: center;
+        background: #f8f9fa;
+        transition: all 0.3s ease;
+        cursor: pointer;
+      }
+
+      .logo-upload-container:hover {
+        background: #e9ecef;
+        border-color: #764ba2;
+      }
+
+      .logo-upload-container.has-logo {
+        border-style: solid;
+        border-color: #2ecc71;
+        background: #f0fff4;
+      }
+
+      .logo-preview {
+        max-width: 150px;
+        max-height: 150px;
+        margin: 10px auto;
+        display: none;
+        border-radius: 10px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .logo-preview.show {
+        display: block;
+      }
+
+      .logo-upload-text {
+        color: #667eea;
+        font-weight: 600;
+        margin-bottom: 10px;
+      }
+
+      .logo-upload-subtext {
+        color: #999;
+        font-size: 0.85rem;
+      }
+
+      .remove-logo-btn {
+        background: #ff4757;
+        color: white;
+        border: none;
+        padding: 8px 15px;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-top: 10px;
+        display: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+      }
+
+      .remove-logo-btn.show {
+        display: inline-block;
+      }
+
+      .remove-logo-btn:hover {
+        background: #ff3838;
+      }
+
+      #logoInput {
+        display: none;
+      }
+
+      /* Color Picker Styles */
+      .color-picker-group {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+      }
+
+      .color-input-wrapper {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .color-input-container {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        background: white;
+        transition: all 0.3s ease;
+      }
+
+      .color-input-container:focus-within {
+        border-color: #667eea;
+      }
+
+      input[type="color"] {
+        width: 50px;
+        height: 50px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+
+      .color-value {
+        flex: 1;
+        padding: 8px;
+        border: 1px solid #e0e0e0;
+        border-radius: 5px;
+        font-family: monospace;
+        font-size: 0.9rem;
+      }
+
+      .color-preview {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 10px;
+      }
+
+      .color-sample {
+        flex: 1;
+        height: 60px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      .service-inputs {
+        display: grid;
+        gap: 15px;
+      }
+
+      .service-item {
+        display: grid;
+        grid-template-columns: 60px 1fr 40px;
+        gap: 10px;
+        align-items: start;
+      }
+
+      .service-item input {
+        margin-bottom: 0;
+      }
+
+      .remove-btn {
+        background: #ff4757;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        padding: 8px;
+        font-size: 1.2rem;
+        transition: all 0.3s ease;
+      }
+
+      .remove-btn:hover {
+        background: #ff3838;
+      }
+
+      .add-service-btn {
+        background: #f0f0f0;
+        border: 2px dashed #667eea;
+        color: #667eea;
+        padding: 10px;
+        border-radius: 10px;
+        cursor: pointer;
+        text-align: center;
+        margin-top: 10px;
+        transition: all 0.3s ease;
+      }
+
+      .add-service-btn:hover {
+        background: #667eea;
+        color: white;
+        border-style: solid;
+      }
+
+      .achievement-inputs {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .achievement-item {
+        display: grid;
+        grid-template-columns: 1fr 40px;
+        gap: 10px;
+      }
+
+      .generate-btn {
+        width: 100%;
+        padding: 15px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 50px;
+        font-size: 1.125rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        margin-top: 30px;
+      }
+
+      .generate-btn:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+      }
+
+      .generate-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .preview-btn {
+        width: 100%;
+        padding: 15px;
+        background: white;
+        color: #667eea;
+        border: 2px solid #667eea;
+        border-radius: 50px;
+        font-size: 1.125rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 15px;
+      }
+
+      .preview-btn:hover {
+        background: #667eea;
+        color: white;
+      }
+
+      .loading {
+        display: none;
+        text-align: center;
+        margin-top: 20px;
+      }
+
+      .loading.active {
+        display: block;
+      }
+
+      .spinner {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #667eea;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+        margin: 0 auto;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .section-header {
+        background: #f8f9fa;
+        padding: 15px 20px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        margin-top: 30px;
+      }
+
+      .section-header h3 {
+        color: #667eea;
+        font-size: 1.25rem;
+      }
+
+      .error-message {
+        background: #ff4757;
+        color: white;
+        padding: 15px;
+        border-radius: 10px;
+        margin-top: 20px;
+        display: none;
+      }
+
+      .error-message.active {
+        display: block;
+      }
+
+      .info-text {
+        color: #666;
+        font-size: 0.9rem;
+        margin-top: 5px;
+        font-style: italic;
+      }
+
+      @media (max-width: 640px) {
+        .generator-container {
+          padding: 30px 20px;
+        }
+
+        h1 {
+          font-size: 2rem;
+        }
+
+        .service-item {
+          grid-template-columns: 50px 1fr 35px;
+        }
+
+        .color-picker-group {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="generator-container">
+      <h1>AI Brochure Generator</h1>
+      <p class="subtitle">
+        Create professional company brochures with custom branding
+      </p>
+
+      <form id="brochureForm">
+        <!-- Logo Upload Section -->
+        <div class="section-header">
+          <h3>🖼️ Company Branding</h3>
+        </div>
+
+        <div class="form-group">
+          <label>Company Logo (Optional)</label>
+          <div
+            class="logo-upload-container"
+            id="logoUploadContainer"
+            onclick="document.getElementById('logoInput').click()"
+          >
+            <img id="logoPreview" class="logo-preview" alt="Logo preview" />
+            <div id="logoUploadText" class="logo-upload-text">
+              📤 Click to upload logo
+            </div>
+            <div class="logo-upload-subtext">PNG, JPG or SVG (Max 2MB)</div>
+            <button
+              type="button"
+              id="removeLogoBtn"
+              class="remove-logo-btn"
+              onclick="event.stopPropagation(); removeLogo()"
+            >
+              Remove Logo
+            </button>
+          </div>
+          <input
+            type="file"
+            id="logoInput"
+            accept="image/png,image/jpeg,image/jpg,image/svg+xml"
+            onchange="handleLogoUpload(event)"
+          />
+        </div>
+
+        <!-- Color Theme Section -->
+        <div class="form-group">
+          <label>Brand Colors</label>
+          <p class="info-text">
+            Choose your company's brand colors for the brochure theme
+          </p>
+          <div class="color-picker-group">
+            <div class="color-input-wrapper">
+              <label style="font-size: 0.9rem; margin-bottom: 5px"
+                >Primary Color</label
+              >
+              <div class="color-input-container">
+                <input
+                  type="color"
+                  id="primaryColor"
+                  value="#2ecc71"
+                  onchange="updateColorPreview()"
+                />
+                <input
+                  type="text"
+                  class="color-value"
+                  id="primaryColorValue"
+                  value="#2ecc71"
+                  oninput="updateColorFromText('primary', this.value)"
+                />
+              </div>
+            </div>
+            <div class="color-input-wrapper">
+              <label style="font-size: 0.9rem; margin-bottom: 5px"
+                >Secondary Color</label
+              >
+              <div class="color-input-container">
+                <input
+                  type="color"
+                  id="secondaryColor"
+                  value="#27ae60"
+                  onchange="updateColorPreview()"
+                />
+                <input
+                  type="text"
+                  class="color-value"
+                  id="secondaryColorValue"
+                  value="#27ae60"
+                  oninput="updateColorFromText('secondary', this.value)"
+                />
+              </div>
+            </div>
+            <div class="color-input-wrapper">
+              <label style="font-size: 0.9rem; margin-bottom: 5px"
+                >Accent Color</label
+              >
+              <div class="color-input-container">
+                <input
+                  type="color"
+                  id="accentColor"
+                  value="#f39c12"
+                  onchange="updateColorPreview()"
+                />
+                <input
+                  type="text"
+                  class="color-value"
+                  id="accentColorValue"
+                  value="#f39c12"
+                  oninput="updateColorFromText('accent', this.value)"
+                />
+              </div>
+            </div>
+          </div>
+          <div class="color-preview">
+            <div
+              class="color-sample"
+              id="primarySample"
+              style="background: #2ecc71"
+            >
+              Primary
+            </div>
+            <div
+              class="color-sample"
+              id="secondarySample"
+              style="background: #27ae60"
+            >
+              Secondary
+            </div>
+            <div
+              class="color-sample"
+              id="accentSample"
+              style="background: #f39c12"
+            >
+              Accent
+            </div>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <h3>Company Information</h3>
+        </div>
+
+        <div class="form-group">
+          <label for="companyName">Company Name *</label>
+          <input
+            type="text"
+            id="companyName"
+            required
+            placeholder="e.g., GreenTech Solutions"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="tagline">Tagline *</label>
+          <input
+            type="text"
+            id="tagline"
+            required
+            placeholder="e.g., Powering Tomorrow's Sustainable Future"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="mission">Mission Statement *</label>
+          <textarea
+            id="mission"
+            required
+            placeholder="Describe your company's mission and values..."
+          ></textarea>
+        </div>
+
+        <div class="section-header">
+          <h3>Services</h3>
+        </div>
+
+        <div class="form-group">
+          <label>Services / Products (Add at least 3) *</label>
+          <div class="service-inputs" id="serviceInputs">
+            <div class="service-item">
+              <input
+                type="text"
+                class="service-icon"
+                placeholder="Icon"
+                maxlength="2"
+                value="☀️"
+                required
+              />
+              <input
+                type="text"
+                class="service-desc"
+                placeholder="Solar Panel Installation - Custom solar solutions"
+                required
+              />
+              <button
+                type="button"
+                class="remove-btn"
+                onclick="removeService(this)"
+                style="display: none"
+              >
+                ×
+              </button>
+            </div>
+            <div class="service-item">
+              <input
+                type="text"
+                class="service-icon"
+                placeholder="Icon"
+                maxlength="2"
+                value="📊"
+                required
+              />
+              <input
+                type="text"
+                class="service-desc"
+                placeholder="Energy Audits - Comprehensive assessments"
+                required
+              />
+              <button
+                type="button"
+                class="remove-btn"
+                onclick="removeService(this)"
+                style="display: none"
+              >
+                ×
+              </button>
+            </div>
+            <div class="service-item">
+              <input
+                type="text"
+                class="service-icon"
+                placeholder="Icon"
+                maxlength="2"
+                value="⚡"
+                required
+              />
+              <input
+                type="text"
+                class="service-desc"
+                placeholder="Smart Grid - Advanced optimization"
+                required
+              />
+              <button
+                type="button"
+                class="remove-btn"
+                onclick="removeService(this)"
+                style="display: none"
+              >
+                ×
+              </button>
+            </div>
+          </div>
+          <div class="add-service-btn" onclick="addService()">
+            + Add Another Service
+          </div>
+        </div>
+
+        <div class="section-header">
+          <h3>Achievements</h3>
+        </div>
+
+        <div class="form-group">
+          <label>Key Achievements (Add at least 3) *</label>
+          <div class="achievement-inputs" id="achievementInputs">
+            <div class="achievement-item">
+              <input
+                type="text"
+                class="achievement-text"
+                placeholder="e.g., 500+ homes powered by solar"
+                required
+              />
+              <button
+                type="button"
+                class="remove-btn"
+                onclick="removeAchievement(this)"
+                style="display: none"
+              >
+                ×
+              </button>
+            </div>
+            <div class="achievement-item">
+              <input
+                type="text"
+                class="achievement-text"
+                placeholder="e.g., 100+ businesses optimized"
+                required
+              />
+              <button
+                type="button"
+                class="remove-btn"
+                onclick="removeAchievement(this)"
+                style="display: none"
+              >
+                ×
+              </button>
+            </div>
+            <div class="achievement-item">
+              <input
+                type="text"
+                class="achievement-text"
+                placeholder="e.g., 30% average cost reduction"
+                required
+              />
+              <button
+                type="button"
+                class="remove-btn"
+                onclick="removeAchievement(this)"
+                style="display: none"
+              >
+                ×
+              </button>
+            </div>
+          </div>
+          <div class="add-service-btn" onclick="addAchievement()">
+            + Add Another Achievement
+          </div>
+        </div>
+
+        <div class="section-header">
+          <h3>Contact Information</h3>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email *</label>
+          <input
+            type="email"
+            id="email"
+            required
+            placeholder="contact@company.com"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="phone">Phone *</label>
+          <input type="tel" id="phone" required placeholder="+1 555-1234" />
+        </div>
+
+        <div class="form-group">
+          <label for="address">Address *</label>
+          <input
+            type="text"
+            id="address"
+            required
+            placeholder="123 Main Street, City, State ZIP"
+          />
+        </div>
+
+        <button type="submit" class="generate-btn" id="generateBtn">
+          Generate Brochure
+        </button>
+        <button
+          type="button"
+          class="preview-btn"
+          onclick="window.location.href='/brochure'"
+        >
+          Preview Sample Brochure
+        </button>
+      </form>
+
+      <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <p style="margin-top: 15px; color: #667eea">
+          Generating your brochure...
+        </p>
+      </div>
+
+      <div class="error-message" id="errorMessage"></div>
+    </div>
+
+    <script>
+      let logoBase64 = null;
+
+      // Logo Upload Functions
+      function handleLogoUpload(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        // Check file size (2MB max)
+        if (file.size > 2 * 1024 * 1024) {
+          showError("Logo file size must be less than 2MB");
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          logoBase64 = e.target.result;
+          const preview = document.getElementById("logoPreview");
+          preview.src = logoBase64;
+          preview.classList.add("show");
+
+          document.getElementById("logoUploadText").textContent =
+            "Logo uploaded!";
+          document
+            .getElementById("logoUploadContainer")
+            .classList.add("has-logo");
+          document.getElementById("removeLogoBtn").classList.add("show");
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function removeLogo() {
+        logoBase64 = null;
+        document.getElementById("logoInput").value = "";
+        document.getElementById("logoPreview").classList.remove("show");
+        document.getElementById("logoUploadText").textContent =
+          "📤 Click to upload logo";
+        document
+          .getElementById("logoUploadContainer")
+          .classList.remove("has-logo");
+        document.getElementById("removeLogoBtn").classList.remove("show");
+      }
+
+      // Color Picker Functions
+      function updateColorPreview() {
+        const primary = document.getElementById("primaryColor").value;
+        const secondary = document.getElementById("secondaryColor").value;
+        const accent = document.getElementById("accentColor").value;
+
+        document.getElementById("primaryColorValue").value = primary;
+        document.getElementById("secondaryColorValue").value = secondary;
+        document.getElementById("accentColorValue").value = accent;
+
+        document.getElementById("primarySample").style.background = primary;
+        document.getElementById("secondarySample").style.background = secondary;
+        document.getElementById("accentSample").style.background = accent;
+      }
+
+      function updateColorFromText(type, value) {
+        if (/^#[0-9A-F]{6}$/i.test(value)) {
+          document.getElementById(type + "Color").value = value;
+          updateColorPreview();
+        }
+      }
+
+      // Service/Achievement Functions
+      function updateRemoveButtons() {
+        const serviceItems = document.querySelectorAll(".service-item");
+        serviceItems.forEach((item) => {
+          const removeBtn = item.querySelector(".remove-btn");
+          if (removeBtn) {
+            removeBtn.style.display =
+              serviceItems.length > 3 ? "block" : "none";
+          }
+        });
+
+        const achievementItems = document.querySelectorAll(".achievement-item");
+        achievementItems.forEach((item) => {
+          const removeBtn = item.querySelector(".remove-btn");
+          if (removeBtn) {
+            removeBtn.style.display =
+              achievementItems.length > 3 ? "block" : "none";
+          }
+        });
+      }
+
+      function addService() {
+        const container = document.getElementById("serviceInputs");
+        const newService = document.createElement("div");
+        newService.className = "service-item";
+        newService.innerHTML = `
+                <input type="text" class="service-icon" placeholder="Icon" maxlength="2" required>
+                <input type="text" class="service-desc" placeholder="Service name - Description" required>
+                <button type="button" class="remove-btn" onclick="removeService(this)">×</button>
+            `;
+        container.appendChild(newService);
+        updateRemoveButtons();
+      }
+
+      function removeService(button) {
+        const serviceItems = document.querySelectorAll(".service-item");
+        if (serviceItems.length > 3) {
+          button.closest(".service-item").remove();
+          updateRemoveButtons();
+        }
+      }
+
+      function addAchievement() {
+        const container = document.getElementById("achievementInputs");
+        const newAchievement = document.createElement("div");
+        newAchievement.className = "achievement-item";
+        newAchievement.innerHTML = `
+                <input type="text" class="achievement-text" placeholder="Achievement description" required>
+                <button type="button" class="remove-btn" onclick="removeAchievement(this)">×</button>
+            `;
+        container.appendChild(newAchievement);
+        updateRemoveButtons();
+      }
+
+      function removeAchievement(button) {
+        const achievementItems = document.querySelectorAll(".achievement-item");
+        if (achievementItems.length > 3) {
+          button.closest(".achievement-item").remove();
+          updateRemoveButtons();
+        }
+      }
+
+      function showError(message) {
+        const errorDiv = document.getElementById("errorMessage");
+        errorDiv.textContent = message;
+        errorDiv.classList.add("active");
+        setTimeout(() => {
+          errorDiv.classList.remove("active");
+        }, 5000);
+      }
+
+      // Form Submission
+      document
+        .getElementById("brochureForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          try {
+            // Collect services
+            const services = [];
+            document.querySelectorAll(".service-item").forEach((item) => {
+              const icon = item.querySelector(".service-icon").value || "📦";
+              const desc = item.querySelector(".service-desc").value;
+
+              let title, description;
+              if (desc.includes(" - ")) {
+                [title, description] = desc.split(" - ").map((s) => s.trim());
+              } else {
+                title = desc;
+                description = desc;
+              }
+
+              services.push({ icon, title, description });
+            });
+
+            // Collect achievements
+            const achievements = [];
+            document.querySelectorAll(".achievement-text").forEach((input) => {
+              if (input.value) achievements.push(input.value);
+            });
+
+            // Build company data with logo and colors
+            const companyData = {
+              name: document.getElementById("companyName").value,
+              tagline: document.getElementById("tagline").value,
+              mission: document.getElementById("mission").value,
+              services: services,
+              achievements: achievements,
+              contact: {
+                email: document.getElementById("email").value,
+                phone: document.getElementById("phone").value,
+                address: document.getElementById("address").value,
+              },
+              colors: {
+                primary: document.getElementById("primaryColor").value,
+                secondary: document.getElementById("secondaryColor").value,
+                accent: document.getElementById("accentColor").value,
+              },
+              logo: logoBase64,
+            };
+
+            // Debug log
+            console.log("Sending company data:", companyData);
+
+            // Show loading
+            document.getElementById("loading").classList.add("active");
+            document.getElementById("generateBtn").disabled = true;
+
+            // Send to server
+            const response = await fetch("/generate", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify(companyData),
+            });
+
+            if (!response.ok) {
+              throw new Error(`Server error: ${response.status}`);
+            }
+
+            const contentType = response.headers.get("content-type");
+            if (!contentType || !contentType.includes("application/json")) {
+              throw new Error("Server returned non-JSON response");
+            }
+
+            const result = await response.json();
+
+            if (result.success) {
+              console.log("Data saved successfully");
+              window.location.href = "/brochure";
+            } else {
+              showError("Error: " + (result.error || "Unknown error"));
+            }
+          } catch (error) {
+            console.error("Error:", error);
+            showError("Error: " + error.message);
+          } finally {
+            document.getElementById("loading").classList.remove("active");
+            document.getElementById("generateBtn").disabled = false;
+          }
+        });
+    </script>
+  </body>
+</html>
